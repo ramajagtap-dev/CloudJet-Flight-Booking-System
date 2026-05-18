@@ -1,0 +1,12 @@
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Environment files
+.env
+venv/
+myenv/
+
+# IDE files
+.vscode/
+.idea/

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudJet Enterprise — Premium Database Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        body { display: flex; background: #f8fafc; color: #0f172a; min-height: 100vh; }
+        
+        /* RESPONSIVE PREMIUM SIDEBAR */
+        .sidebar { width: 260px; height: 100vh; background: #0f172a; padding: 30px 20px; position: fixed; color: white; display: flex; flex-direction: column; z-index: 100; }
+        .logo { font-size: 24px; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+        .menu-item { display: flex; align-items: center; padding: 14px 18px; color: #94a3b8; text-decoration: none; border-radius: 12px; margin-bottom: 8px; font-weight: 500; font-size: 15px; cursor: pointer; }
+        .menu-item:hover, .menu-item.active { background: rgba(56, 189, 248, 0.1); color: #38bdf8; }
+
+        /* MAIN APP CONTAINER */
+        .main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; width: calc(100% - 260px); }
+        .navbar { height: 80px; background: white; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; padding: 0 40px; }
+        .nav-links { display: flex; gap: 30px; list-style: none; }
+        .nav-links a { text-decoration: none; color: #64748b; font-weight: 600; font-size: 14px; padding: 10px 0; position: relative; }
+        .nav-links a.active, .nav-links a:hover { color: #0f172a; }
+        .nav-links a.active::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: #0284c7; border-radius: 2px; }
+
+        /* MULTI-TAB CONTROLLERS */
+        .tab-content { display: none; padding: 40px; max-width: 1300px; width: 100%; margin: 0 auto; }
+        .tab-content.active { display: grid; }
+
+        /* DASHBOARD DUAL PANEL GRID */
+        .dashboard-grid { grid-template-columns: 1.6fr 1fr; gap: 30px; }
+        
+        /* PREMIUM CORE LAYOUT CARDS */
+        .glass-card { background: white; padding: 35px; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.03); height: fit-content; }
+        .glass-card h2 { font-size: 26px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .glass-card p { color: #64748b; font-size: 14px; margin-bottom: 30px; }
+
+        .form-row { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-size: 12px; font-weight: 700; color: #475569; letter-spacing: 0.5px; text-transform: uppercase; }
+        .form-group input, .form-group select { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 12px; background: #f8fafc; font-size: 15px; font-weight: 500; outline: none; }
+        .form-group input:focus, .form-group select:focus { border-color: #0284c7; background: white; box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15); }
+
+        /* SMOOTH ANIMATED SWAP OVERLAY */
+        .swap-btn { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); width: 42px; height: 42px; background: white; border: 1px solid #cbd5e1; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.05); z-index: 10; }
+        .swap-btn:hover { border-color: #0284c7; color: #0284c7; transform: translate(-50%, -50%) rotate(180deg); }
+
+        .search-btn { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; border: none; padding: 16px; width: 100%; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2); }
+        .search-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35); }
+        .search-btn:active { transform: translateY(1px); }
+
+        /* WIDGET FEED SIDE PANEL */
+        .widget-column { display: flex; flex-direction: column; gap: 25px; }
+        .widget { background: white; padding: 25px; border-radius: 20px; border: 1px solid #e2e8f0; }
+        .widget h3 { font-size: 16px; font-weight: 700; margin-bottom: 15px; }
+        .route-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
+        .route-price { color: #f97316; font-weight: 700; font-size: 14px; background: #fff7ed; padding: 4px 10px; border-radius: 20px; }
+        .recent-tag { display: inline-block; background: #f1f5f9; padding: 8px 14px; border-radius: 30px; font-size: 13px; font-weight: 500; margin: 5px; cursor: pointer; }
+        .recent-tag:hover { background: #e0f2fe; color: #0369a1; }
+
+        /* DARK MODE SUPPORTIVE COLOR CLASS */
+        body.dark-mode { background: #0f172a; color: #f8fafc; }
+        body.dark-mode .glass-card, body.dark-mode .widget, body.dark-mode .navbar { background: #1e293b; border-color: #334155; color: white; }
+        body.dark-mode .form-group input, body.dark-mode .form-group select { background: #0f172a; color: white; border-color: #334155; }
+        body.dark-mode .navbar h3, body.dark-mode .glass-card p { color: #94a3b8; }
+
+        /* LOADER MICRO INTERACTION ELEMENT */
+        .loader-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.85); z-index: 1000; justify-content: center; align-items: center; flex-direction: column; font-weight: 600; font-size: 18px; gap: 15px; }
+        .spinner { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #0284c7; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* 📱 MOBILE RESPONSIVENESS BREAKPOINTS */
+        @media (max-width: 1024px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .sidebar { width: 80px; padding: 20px 10px; }
+            .sidebar .logo span, .sidebar .menu-item span { display: none; }
+            .main-content { margin-left: 80px; width: calc(100% - 80px); }
+        }
+        @media (max-width: 640px) {
+            .form-row { grid-template-columns: 1fr; gap: 15px; }
+            .swap-btn { display: none; }
+            .navbar { padding: 0 20px; }
+            .tab-content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loader-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p id="loaderText">Accessing MySQL Database Engine...</p>
+    </div>
+
+    <div class="sidebar">
+        <div class="logo">✈️ <span>CloudJet</span></div>
+        <div class="menu-item active" onclick="switchTab('flights-tab', this)">🚀 <span>Book Flights</span></div>
+        <div class="menu-item" onclick="switchTab('analytics-tab', this)">📊 <span>Analytics Reports</span></div>
+        <div class="menu-item" onclick="toggleDarkMode()">🌙 <span id="modeText">Toggle Dark Mode</span></div>
+    </div>
+
+    <div class="main-content">
+        <div class="navbar">
+            <h3 id="navHeader">SaaS Control Panel / Flights</h3>
+            <ul class="nav-links">
+                <li><a href="#" class="active">DASHBOARD</a></li>
+                <li><a href="#">SYSTEM SHELL</a></li>
+            </ul>
+        </div>
+
+        <div class="tab-content dashboard-grid active" id="flights-tab">
+            <div class="glass-card">
+                <h2>Flight Finder Hub</h2>
+                <p>Enterprise engine executing sub-millisecond multi-table JOIN operations.</p>
+                
+                <form action="/search" method="POST" id="searchForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Origin Terminal (PK)</label>
+                            <input type="text" id="origin" name="from" placeholder="DEL" maxlength="3" required style="text-transform: uppercase;">
+                        </div>
+                        <div class="swap-btn" onclick="executeAtomicSwap()">🔁</div>
+                        <div class="form-group">
+                            <label>Destination Terminal (PK)</label>
+                            <input type="text" id="destination" name="to" placeholder="BOM" maxlength="3" required style="text-transform: uppercase;">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Departure Threshold</label>
+                            <input type="date" id="datePicker" name="depart_date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Cabin Allocation</label>
+                            <select name="class" id="cabinClass" onchange="calculateProjectedPrice()">
+                                <option value="Economy">Economy Framework</option>
+                                <option value="Business">Business Elite (+85%)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="search-btn">Execute Queries & Sync Data</button>
+                </form>
+            </div>
+
+            <div class="widget-column">
+                <div class="widget">
+                    <h3>🔥 Indexed Target Routes</h3>
+                    <div class="route-item" onclick="hydrateForm('DEL', 'BOM')">
+                        <div>DEL ➔ BOM (Live Node)</div>
+                        <div class="route-price" id="delBomPrice">₹5,500</div>
+                    </div>
+                    <div class="route-item" onclick="hydrateForm('BOM', 'DEL')">
+                        <div>BOM ➔ DEL (Live Node)</div>
+                        <div class="route-price">₹4,800</div>
+                    </div>
+                </div>
+
+                <div class="widget">
+                    <h3>🕒 Query Stack Cache</h3>
+                    <span class="recent-tag" onclick="hydrateForm('DEL', 'BOM')">DEL ➔ BOM</span>
+                    <span class="recent-tag" onclick="hydrateForm('CCU', 'DEL')">CCU ➔ DEL</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="analytics-tab">
+            <div class="glass-card" style="width: 100%;">
+                <h2>Database System Infrastructure Telemetry</h2>
+                <p style="margin-bottom: 30px;">Real-time analytical graphs rendering query frequency, traffic configurations, and monthly mock revenue scaling matrices.</p>
+                <div style="position: relative; width: 100%; max-height: 400px;">
+                    <canvas id="analyticsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enforce Referential Integrity Time Restriction
+        const systemToday = new Date().toISOString().split('T')[0];
+        document.getElementById('datePicker').setAttribute('min', systemToday);
+
+        // Atomic Input Swap Micro-animation
+        function executeAtomicSwap() {
+            const origin = document.getElementById('origin');
+            const dest = document.getElementById('destination');
+            const placeholder = origin.value;
+            origin.value = dest.value;
+            dest.value = placeholder;
+        }
+
+        function hydrateForm(from, to) {
+            document.getElementById('origin').value = from;
+            document.getElementById('destination').value = to;
+        }
+
+        // Dynamic Class-Based Algorithmic Price Preview
+        function calculateProjectedPrice() {
+            const classTier = document.getElementById('cabinClass').value;
+            const delBomLabel = document.getElementById('delBomPrice');
+            if(classTier === 'Business') {
+                delBomLabel.innerText = "₹10,175";
+            } else {
+                delBomLabel.innerText = "₹5,500";
+            }
+        }
+
+        // Asynchronous Pipeline Overlay Call on submit
+        document.getElementById('searchForm').addEventListener('submit', function() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        });
+
+        // Modular Navigation Tab State Swapping Engine
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+            
+            if(tabId === 'analytics-tab') {
+                document.getElementById('navHeader').innerText = "SaaS Control Panel / Analytics Environment";
+                renderAnalyticsTelemetry();
+            } else {
+                document.getElementById('navHeader').innerText = "SaaS Control Panel / Flights";
+            }
+        }
+
+        // Global Architectural Theme Toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            document.getElementById('modeText').innerText = isDark ? "Activate Light UI" : "Toggle Dark Mode";
+        }
+
+        // ChartJS Operational Database Telemetry Rendering Engine
+        let chartInstance = null;
+        function renderAnalyticsTelemetry() {
+            const ctx = document.getElementById('analyticsChart').getContext('2d');
+            if (chartInstance) { chartInstance.destroy(); }
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Executed Transact-SQL Operations (Queries Executed)',
+                        data: [1200, 1900, 3200, 5000, 4100, 6300],
+                        borderColor: '#0284c7',
+                        backgroundColor: 'rgba(2, 132, 199, 0.05)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+    </script>
+</body>
+</html>

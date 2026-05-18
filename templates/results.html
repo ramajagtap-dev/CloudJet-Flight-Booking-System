@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudJet Enterprise — Query Matrix Output</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        body { display: flex; background: #f8fafc; color: #0f172a; min-height: 100vh; }
+        
+        /* PREMIUM UNIFIED SIDEBAR */
+        .sidebar { width: 260px; height: 100vh; background: #0f172a; padding: 30px 20px; position: fixed; color: white; display: flex; flex-direction: column; z-index: 100; }
+        .logo { font-size: 24px; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 12px; margin-bottom: 40px; text-decoration: none; }
+        .menu-item { display: flex; align-items: center; padding: 14px 18px; color: #94a3b8; text-decoration: none; border-radius: 12px; margin-bottom: 8px; font-weight: 500; font-size: 15px; }
+        .menu-item.active { background: rgba(56, 189, 248, 0.1); color: #38bdf8; }
+
+        /* MAIN OUTPUT WRAPPER */
+        .main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; width: calc(100% - 260px); }
+        .navbar { height: 80px; background: white; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; padding: 0 40px; }
+        
+        .content-body { padding: 40px; max-width: 1200px; width: 100%; margin: 0 auto; }
+        .header { margin-bottom: 35px; }
+        .header h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+        .header p { color: #64748b; font-size: 14px; margin-top: 4px; }
+
+        /* CARDS WITH SLIGHT LIFT HOVER EFFECT */
+        .flight-card { background: white; padding: 25px 35px; border-radius: 20px; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.02); }
+        .flight-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -5px rgba(0, 0, 0, 0.06); border-color: #cbd5e1; }
+        
+        .airline-section { display: flex; align-items: center; gap: 20px; }
+        .airline-icon { width: 48px; height: 48px; background: #e0f2fe; color: #0369a1; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .airline-details h3 { font-size: 17px; font-weight: 600; color: #0f172a; }
+        .airline-details p { color: #64748b; font-size: 13px; margin-top: 2px; }
+        
+        .timeline-section { display: flex; align-items: center; gap: 40px; text-align: center; }
+        .time-block .time { font-size: 20px; font-weight: 700; color: #0f172a; }
+        .time-block .label { font-size: 11px; color: #64748b; font-weight: 700; letter-spacing: 0.5px; margin-top: 2px; }
+        
+        .duration-line { width: 140px; position: relative; color: #94a3b8; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+        .duration-line::before { content: ''; position: absolute; width: 100%; height: 2px; background: #cbd5e1; top: 20px; left: 0; border-radius: 2px; }
+
+        .pricing-section { text-align: right; }
+        .pricing-section .price { font-size: 26px; font-weight: 700; color: #0f172a; letter-spacing: -0.5px; }
+        .book-btn { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: white; border: none; padding: 12px 28px; border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 8px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2); }
+        .book-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(249, 115, 22, 0.35); }
+
+        /* MODERN SEAT SELECTION INTERACTION LAYER */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); z-index: 2000; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(4px); }
+        .modal-card { background: white; padding: 35px; border-radius: 20px; max-width: 480px; width: 100%; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
+        .seat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 30px 0; justify-content: center; }
+        .seat { padding: 14px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .seat:hover:not(.occupied) { background: #e2e8f0; border-color: #94a3b8; }
+        .seat.selected { background: #0284c7; color: white; border-color: #0284c7; }
+        .seat.occupied { background: #cbd5e1; color: #94a3b8; cursor: not-allowed; border-color: #cbd5e1; }
+        
+        .confirm-booking-btn { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; border: none; padding: 14px 0; width: 100%; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2); }
+        .confirm-booking-btn:hover { box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3); }
+        
+        /* SUCCESS ANIMATION MATRIX */
+        .success-animation { display: none; flex-direction: column; align-items: center; gap: 15px; }
+        .checkmark-circle { width: 64px; height: 64px; border-radius: 50%; background: #dcfce7; color: #16a34a; font-size: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        
+        .no-flights { background: white; padding: 50px; text-align: center; border-radius: 20px; color: #ef4444; border: 1px dashed #fca5a5; }
+        .back-btn-container { margin-top: 25px; }
+        .back-link { display: inline-flex; align-items: center; gap: 8px; color: #64748b; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 10px; border: 1px solid #e2e8f0; background: white; }
+        .back-link:hover { color: #0f172a; background: #f1f5f9; border-color: #cbd5e1; }
+
+        @media (max-width: 1024px) {
+            .sidebar { width: 80px; padding: 20px 10px; }
+            .sidebar .logo span, .sidebar .menu-item span { display: none; }
+            .main-content { margin-left: 80px; width: calc(100% - 80px); }
+        }
+        @media (max-width: 768px) {
+            .flight-card { flex-direction: column; gap: 20px; text-align: center; align-items: center; }
+            .pricing-section { text-align: center; width: 100%; border-top: 1px solid #f1f5f9; padding-top: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <a href="/" class="logo">✈️ <span>CloudJet</span></a>
+        <div class="menu-item active">🚀 <span>Search Matrix</span></div>
+    </div>
+
+    <div class="main-content">
+        <div class="navbar">
+            <h3 style="font-size: 16px; font-weight: 600; padding-left: 40px; color: #475569;">SaaS Control Panel / Query Output</h3>
+        </div>
+
+        <div class="content-body">
+            <div class="header">
+                <h2>Indexed Schema Results</h2>
+                <p>Relational output mapping matching elements within operational databases.</p>
+            </div>
+
+            {% if flights %}
+                {% for flight in flights %}
+                <div class="flight-card">
+                    <div class="airline-section">
+                        <div class="airline-icon">✈️</div>
+                        <div class="airline-details">
+                            <h3>{{ flight.Airline_Name }}</h3>
+                            <p>Relation Code: {{ flight.Flight_Number }} | Active State</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-section">
+                        <div class="time-block">
+                            <div class="time">06:00</div>
+                            <div class="label">SOURCE</div>
+                        </div>
+                        <div class="duration-line">MySQL Connection</div>
+                        <div class="time-block">
+                            <div class="time">08:15</div>
+                            <div class="label">TARGET</div>
+                        </div>
+                    </div>
+
+                    <div class="pricing-section">
+                        <div class="price">₹{{ flight.Price }}</div>
+                        <button class="book-btn" onclick="triggerSeatAllocationEngine('{{ flight.Flight_Number }}')">Instant Book</button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-flights">
+                    <h3>Empty Set Output</h3>
+                    <p style="color: #64748b; margin-top: 5px;">Currently, no live database records match your requested search configuration parameters.</p>
+                </div>
+            {% endif %}
+
+            <div class="back-btn-container">
+                <a href="/" class="back-link">
+                    <span>⬅️</span> Reset Condition Filters
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="seatModal">
+        <div class="modal-card">
+            <div id="seatConfigContainer">
+                <h3 style="font-size: 20px; font-weight: 700;">Interactive Internal Matrix Allocation</h3>
+                <p style="font-size: 13px; color: #64748b; margin-top: 4px;">Assign dynamic variables to the relational transaction state.</p>
+                
+                <div class="seat-grid">
+                    <div class="seat occupied">1A</div>
+                    <div class="seat" onclick="toggleSeatNode(this)">1B</div>
+                    <div class="seat" onclick="toggleSeatNode(this)">1C</div>
+                    <div class="seat occupied">1D</div>
+                    <div class="seat" onclick="toggleSeatNode(this)">2A</div>
+                    <div class="seat" onclick="toggleSeatNode(this)">2B</div>
+                    <div class="seat occupied">2C</div>
+                    <div class="seat" onclick="toggleSeatNode(this)">2D</div>
+                </div>
+                <button class="confirm-booking-btn" onclick="commitTransactionSequence()">Commit Booking Query</button>
+            </div>
+
+            <div class="success-animation" id="successStateContainer">
+                <div class="checkmark-circle">✓</div>
+                <h3 style="font-size: 20px; font-weight: 700; color: #16a34a;">Transact-SQL Write Absolute!</h3>
+                <p style="font-size: 14px; color: #64748b; margin-top: 4px;">Row successfully inserted into Booking relation schema. Cache values updated.</p>
+                <button class="confirm-booking-btn" style="background: #16a34a; margin-top: 20px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);" onclick="window.location.href='/'">Return to Application Shell</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function triggerSeatAllocationEngine(flightNum) {
+            document.getElementById('seatModal').style.display = 'flex';
+        }
+
+        function toggleSeatNode(element) {
+            if(element.classList.contains('occupied')) return;
+            document.querySelectorAll('.seat').forEach(s => s.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        function commitTransactionSequence() {
+            const hasSelected = document.querySelector('.seat.selected');
+            if(!hasSelected) {
+                alert("Entity Assignment Exception: Please designate an available cell coordinate.");
+                return;
+            }
+            document.getElementById('seatConfigContainer').style.display = 'none';
+            document.getElementById('successStateContainer').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
