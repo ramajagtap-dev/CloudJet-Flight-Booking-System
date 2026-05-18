@@ -58,3 +58,30 @@ Stores flight schedule and pricing
 ```bash id="clone2"
 git clone https://github.com/ramajagtap-dev/CloudJet-Flight-Booking-System.git
 cd CloudJet-Flight-Booking-System
+
+2️⃣ Start XAMPP Server
+- Open XAMPP Control Panel  
+- Start Apache  
+- Start MySQL  
+
+---
+
+3️⃣ Database Setup
+- Open phpMyAdmin  
+- Create database: cloudjet  
+- Import schema.sql file  
+
+---
+
+4️⃣ Install Dependencies
+pip install flask mysql-connector-python
+
+---
+
+5️⃣ Run Project
+python app.py
+
+---
+
+6️⃣ Open in Browser
+http://localhost:5000
