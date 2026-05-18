@@ -1,23 +1,55 @@
 # ✈️ CloudJet Flight Booking System
 
-A premium, enterprise-grade full-stack flight intelligence dashboard designed to manage and optimize live database nodes. This system executes sub-millisecond multi-table `JOIN` operations over relational schemas to deliver real-time seat allocations and telemetry analytics.
+A full-stack flight booking and management system built using Flask and MySQL.  
+CloudJet is designed to manage flight schedules, airport data, and route mapping through a clean relational database structure with a modern glassmorphism UI.
 
-## 🚀 Tech Stack & Core Engine
-- **Backend:** Flask (Python Server Integration Layer)
-- **Database:** MySQL (Relational Schema Normative Framework)
-- **Frontend:** Glassmorphic Architecture UI (HTML5, Premium CSS Frameworks, Javascript)
-- **Port Mapping:** Custom Matrix Alignment on Network Port `3307`
+---
 
-## 📊 Relational Database Architecture
-The backend maps transactional dependencies across highly normalized structural layers:
-- `airport` - Tracks operational terminal nodes (Primary Key: `Airport_Code`).
-- `route` - Manages geographical distances and structural destination mapping.
-- `flight` - Indexes schedules, airline configurations, and pricing thresholds.
+## 🚀 Features
 
-## 🛠️ How to Initialize Locally
-1. Clone the master repository branch.
-2. Initialize the XAMPP Control Panel and start the Apache & MySQL modules.
-3. Import the underlying schema structure into your local `phpMyAdmin` cluster.
-4. Execute the Python micro-framework server:
-   ```bash
-   python app.py
+- 🔍 Flight search and booking system  
+- 🛫 Airport and route management  
+- 💺 Dynamic flight scheduling  
+- 💰 Basic pricing structure support  
+- 🎨 Modern glassmorphism UI design  
+- 🗄️ MySQL relational database integration  
+- ⚡ Lightweight Flask backend API  
+
+---
+
+## 🧠 Tech Stack
+
+**Frontend:** HTML5, CSS3, JavaScript (Glassmorphism UI)  
+**Backend:** Flask (Python)  
+**Database:** MySQL (phpMyAdmin / XAMPP)  
+**Server:** Apache (XAMPP)
+
+---
+
+## 🗄️ Database Structure
+
+### 📍 airport
+Stores airport information  
+- Primary Key: `airport_code`  
+- Fields: name, city, country
+
+### 📍 route
+Manages flight paths  
+- source → destination mapping  
+- distance tracking
+
+### 📍 flight
+Handles flight details  
+- flight number  
+- schedule  
+- pricing  
+- airline info  
+
+---
+
+## ⚙️ Installation Guide
+
+### 1️⃣ Clone the repository
+```bash
+git clone <your-repo-url>
+cd cloudjet-flight-booking-system
