@@ -1,53 +1,60 @@
 # ✈️ CloudJet Flight Booking System
 
-A full-stack flight booking and management system built using Flask and MySQL.  
-CloudJet is designed to manage flight schedules, airport data, and route mapping through a clean relational database structure with a modern glassmorphism UI.
+A full-stack flight booking and management system built using **Flask and MySQL**.
+
+CloudJet manages flight schedules, airport data, and route mapping using a structured relational database with a modern and responsive UI.
 
 ---
 
 ## 🚀 Features
 
-- 🔍 **Flight Search Matrix:** Advanced query sorting system for checking live flight availability.
-- 🛫 **Terminal Node Control:** Dynamic management for airports and operational routes.
-- 💺 **Dynamic Seat Allocation:** Interactive UI modal overlay framework for real-time seat assignment transactions.
-- 🎨 **Glassmorphism UI:** Modern high-contrast color tones and responsive enterprise layouts.
-- 🗄️ **Relational Database Integrity:** Robust foreign key constraints mapping ensuring structured telemetry.
+- 🔍 Flight Search System: Search and filter available flights  
+- 🛫 Airport & Route Management: Manage airports and flight routes  
+- 💺 Seat Allocation System: Basic seat booking workflow  
+- 🎨 Modern UI: Glassmorphism-based responsive design  
+- 🗄️ Relational Database: Structured MySQL schema with proper relationships  
 
 ---
 
 ## 🧠 Tech Stack
 
-- **Frontend:** HTML5, CSS3, JavaScript (Glassmorphism Core UI)  
-- **Backend:** Flask (Python Server Framework)  
-- **Database:** MySQL (Relational Schema Layer on Network Port `3307`)  
-- **Server Environment:** Apache (XAMPP Control Panel)
+- **Frontend:** HTML5, CSS3, JavaScript  
+- **Backend:** Flask (Python)  
+- **Database:** MySQL (XAMPP / phpMyAdmin)  
+- **Server:** Apache (XAMPP)
 
 ---
 
-## 🗄️ Relational Database Structure
+## 🗄️ Database Structure
 
-The underlying backend infrastructure maps transactional dependencies across highly normalized relational layers:
+### 📍 airport
+Stores airport details  
+- Primary Key: `airport_code` (e.g., DEL, BOM)  
+- Fields: name, city, country  
 
-### 📍 airport (Operational Terminals)
-- **Primary Key:** `Airport_Code` (e.g., 'DEL', 'BOM')  
-- **Fields:** `Airport_Name`, `City`, `Country`
+---
 
-### 📍 route (Geographical Paths)
-- **Primary Key:** `Route_ID` (Auto-Increment Integer Framework)  
-- **Foreign Keys:** - `Origin_Airport` ➔ Maps to `airport.Airport_Code`
-  - `Destination_Airport` ➔ Maps to `airport.Airport_Code`
-- **Fields:** `Distance_KM`
+### 📍 route
+Defines travel paths between airports  
+- Primary Key: `route_id`  
+- Foreign Keys:  
+  - origin_airport → airport.airport_code  
+  - destination_airport → airport.airport_code  
+- Fields: distance_km  
 
-### 📍 flight (Schedule & Inventory Data)
-- **Primary Key:** `Flight_ID` (Auto-Increment)  
-- **Foreign Key:** `Route_ID` ➔ Maps to `route.Route_ID`  
-- **Fields:** `Flight_Number` (e.g., 'AI-805'), `Airline_Name`, `Departure_Time`, `Arrival_Time`, `Price`
+---
+
+### 📍 flight
+Stores flight schedule and pricing  
+- Primary Key: `flight_id`  
+- Foreign Key: route_id  
+- Fields: flight_number, airline_name, departure_time, arrival_time, price  
 
 ---
 
 ## ⚙️ Installation Guide
 
-### 1️⃣ Clone the repository
-```bash
-git clone [https://github.com/ramajagtap-dev/CloudJet-Flight-Booking-System.git](https://github.com/ramajagtap-dev/CloudJet-Flight-Booking-System.git)
+### 1️⃣ Clone Repository
+```bash id="clone2"
+git clone https://github.com/ramajagtap-dev/CloudJet-Flight-Booking-System.git
 cd CloudJet-Flight-Booking-System
