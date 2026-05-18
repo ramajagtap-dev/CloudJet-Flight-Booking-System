@@ -1,6 +1,6 @@
 # ✈️ CloudJet Flight Booking System
 
-A full-stack flight booking and management system built using Flask and MySQL.  
+A full-stack flight booking and management system built using **Flask and MySQL**.  
 CloudJet is designed to manage flight schedules, airport data, and route mapping through a clean relational database structure with a modern glassmorphism UI.
 
 ---
@@ -19,10 +19,10 @@ CloudJet is designed to manage flight schedules, airport data, and route mapping
 
 ## 🧠 Tech Stack
 
-**Frontend:** HTML5, CSS3, JavaScript (Glassmorphism UI)  
-**Backend:** Flask (Python)  
-**Database:** MySQL (phpMyAdmin / XAMPP)  
-**Server:** Apache (XAMPP)
+- **Frontend:** HTML5, CSS3, JavaScript (Glassmorphism UI)  
+- **Backend:** Flask (Python)  
+- **Database:** MySQL (phpMyAdmin / XAMPP)  
+- **Server:** Apache (XAMPP)
 
 ---
 
@@ -31,25 +31,29 @@ CloudJet is designed to manage flight schedules, airport data, and route mapping
 ### 📍 airport
 Stores airport information  
 - Primary Key: `airport_code`  
-- Fields: name, city, country
+- Fields: name, city, country  
+
+---
 
 ### 📍 route
 Manages flight paths  
-- source → destination mapping  
-- distance tracking
+- Source → Destination mapping  
+- Distance tracking  
+
+---
 
 ### 📍 flight
 Handles flight details  
-- flight number  
-- schedule  
-- pricing  
-- airline info  
+- Flight number  
+- Schedule  
+- Pricing  
+- Airline info  
 
 ---
 
 ## ⚙️ Installation Guide
 
 ### 1️⃣ Clone the repository
-```bash
+```bash id="r8qk1a"
 git clone <your-repo-url>
 cd cloudjet-flight-booking-system
